@@ -6,7 +6,8 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: write # push the generated images to the output branch
+  actions: write  # keepalive: re-enable this workflow so GitHub never idles it
 
 jobs:
   build:
@@ -18,11 +19,27 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           USERNAME: ${{ github.repository_owner }}
-      - name: Commit & Push
+
+      # main is protected (changes must go through a pull request), so the
+      # images go to a separate "output" branch, which the README points at.
+      # The branch holds one commit that is replaced on every run.
+      - name: Push images to the output branch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          out="$(mktemp -d)"
+          cp -r profile-3d-contrib "$out/"
+          cd "$out"
+          git init -q -b output
           git config user.name github-actions
           git config user.email github-actions@github.com
-          git add -A .
-          if git commit -m "generated"; then
-            git push
-          fi
+          git add -A
+          git commit -q -m "generated"
+          git push -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" output
+
+      # GitHub turns off scheduled workflows in public repos after 60 days
+      # without repository activity. Re-enabling it on each run resets that.
+      - name: Keep this workflow enabled
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh api -X PUT "repos/${GITHUB_REPOSITORY}/actions/workflows/profile-3d.yml/enable"

@@ -24,7 +24,7 @@
 
 <p align="center"><sub>Every commit raises a tower. Rebuilt daily by a GitHub Action.</sub></p>
 
-<img src="https://github.com/SumukhaK/SumukhaK/raw/main/profile-3d-contrib/profile-night-green.svg" width="100%" alt="3D contribution graph" />
+<img src="https://github.com/SumukhaK/SumukhaK/raw/output/profile-3d-contrib/profile-night-green.svg" width="100%" alt="3D contribution graph" />
 
 <br />
 
